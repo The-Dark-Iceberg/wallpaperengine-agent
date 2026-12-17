@@ -1,0 +1,4 @@
+interface:
+  display_name: "动态壁纸工作流"
+  short_description: "将单张插画拆层补绘、配乐与多轨音画合流，制作可调节、可导出 4K 的循环动态壁纸"
+  default_prompt: "使用 $wallpaperengine-agent，根据这张原图和我的动态与配乐要求制作可调节的循环壁纸。"

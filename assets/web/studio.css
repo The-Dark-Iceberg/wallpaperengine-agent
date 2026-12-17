@@ -1,0 +1,63 @@
+body #mix, #studio{
+  --ink:#ebf3f8;--sub:#b1c5d1;--line:#b7d6e52e;--pale:#d5e7f1;
+  color:var(--ink);position:fixed;left:clamp(16px,3vw,54px);bottom:clamp(16px,5vh,68px);
+  width:min(326px,calc(100vw - 32px));max-height:min(90vh,calc(100vh - 32px));
+  overflow:auto;scrollbar-width:thin;scrollbar-color:#bdd6e46e transparent;
+  padding:23px 24px 21px;border:1px solid var(--line);border-radius:17px;
+  background:linear-gradient(143deg,#152631ef,#0a1821e6);
+  box-shadow:0 14px 48px #05091450,inset 0 1px 0 #cee6f309;
+  backdrop-filter:blur(20px);font-variant-numeric:tabular-nums;
+}
+body #mix header{margin-bottom:19px}
+#mix header #liveFps{font-family:inherit;font-size:12px;color:#c3d6e2;border:1px solid var(--line);background:#cce8fe08;padding:4px 6px;border-radius:7px;margin-left:auto;margin-right:12px;cursor:pointer;color-scheme:dark}
+#mix header #liveFps option,#studio option{background:#192c39;color:#ecf6fb}
+body #mix footer{margin:13px 0 10px;padding-top:10px}
+body #mix footer #full{background:none;color:#d5e4ed;padding-right:0}
+body #mix #note{margin-top:7px;color:var(--sub)}
+#mix #openExport,#studio #save,#studio #abort,#studio #again{
+ display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;
+ border-radius:10px;width:100%;min-height:43px;background:var(--pale);color:#132a39;
+ padding:10px;font-size:14px;font-weight:600;transition:background .16s ease;
+}
+#studio [hidden],#mix [hidden],body #studio [hidden]{display:none!important}
+#mix #openExport:hover,#studio #save:hover,#studio #again:hover{background:#ebf7ff}
+#studio :focus-visible,#mix :focus-visible{outline:2px solid #e3f4ff;outline-offset:3px}
+#mix #openExport:disabled,#studio :disabled{cursor:default;opacity:.55}
+#studio #abort{color:var(--ink);border:1px solid var(--line);background:#c6e4f60b;font-weight:400}
+body.framing{background:#081219}
+body.framing canvas{object-fit:contain}
+#studio{width:min(348px,calc(100vw - 32px));color-scheme:dark}
+#studio header{justify-content:flex-start;gap:10px;margin:0 0 19px}
+#studio h2{font:normal 21px 'Microsoft YaHei',sans-serif;letter-spacing:.06em;margin:0}
+#studio #back{display:grid;place-items:center;padding:6px;margin-left:-6px}
+#studio #back:hover{background:#d2edff15;border-radius:8px}
+#studio #badge{border:1px solid #bdd7e840;color:#d5e7f1;margin-left:auto;border-radius:6px;font-size:12px;padding:2px 6px}
+#studio fieldset{border:0;padding:0;margin:0;min-width:0}
+#studio .segments{display:flex;padding:3px;gap:3px;background:#03111b70;border:1px solid #d8eaff14;border-radius:10px}
+#studio .segments button{flex:1;padding:8px 0;border-radius:7px;font-size:13px;color:var(--sub);white-space:nowrap}
+#studio .segments button[aria-pressed=true]{background:#415967;color:#fff;box-shadow:0 1px 5px #040b1233}
+#studio .segments button:not(:disabled):hover{background:#59707e88;color:white}
+#studio .row{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;gap:8px}
+#studio .hint,#studio output,#studio #summary,#studio #status,#studio #viewNote{color:var(--sub);font-size:12px}
+#studio #size{font:inherit;color:var(--ink);background:#d2edff09;padding:7px;border:1px solid var(--line);border-radius:7px;cursor:pointer;max-width:85%}
+#studio #phase{margin:7px 0 11px}
+#studio #audioRow{margin-top:10px}
+#studio #summary{border-top:1px solid var(--line);margin:18px 0 12px;padding-top:14px;line-height:1.6;text-align:center}
+#studio #viewNote{line-height:1.55;margin:6px 0}
+#studio #time{font-size:13px}
+#studio #process{margin:11px 0 0}
+#studio #process .row{margin:10px 0}
+#studio progress{display:block;accent-color:#cce8f6;width:100%;height:8px;margin:8px 0 14px}
+#studio #status{line-height:1.55;overflow-wrap:anywhere}
+#studio #status:not(:empty){margin:12px 0 5px}
+#studio #status.error{color:#ffceb2}
+#studio #again{margin-top:10px;font-size:13px;text-decoration:none;min-height:35px;background:transparent;border:1px solid var(--line);color:#d6e9f6;font-weight:400}
+#studio #again:hover{color:#132a39}
+@media(max-height:690px){
+ body #mix,#studio{padding:16px 21px}
+ body #mix input[type=range]{margin:8px 0 12px}
+ body #mix header,#studio header{margin-bottom:13px}
+ #studio .row{margin-top:12px}
+ body #mix footer{padding-top:5px;margin-top:7px;margin-bottom:6px}
+}
+

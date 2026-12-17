@@ -1,0 +1,19 @@
+# Python / Music Studio runtime caches
+__pycache__/
+*.py[cod]
+assets/music-studio/workspace_cache/
+assets/music-studio/exports/
+
+# Node / local tooling
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Large media & personal projects
+*.mp4
+*.mov
+*.flac
+*.wav
+*.psd
+*.aep
+*.psd2live

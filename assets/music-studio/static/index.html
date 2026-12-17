@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>音乐壁纸 HTML 工作室</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <!-- 顶部全局操作栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">音乐壁纸 HTML 工作室</span>
+          <span class="brand-badge">4K NLE · FFmpeg</span>
+        </div>
+        <div class="divider-v"></div>
+        <button id="btn-import-video" class="btn btn-primary-soft" title="通过本机弹窗零拷贝导入视频 (支持 4K 60fps)">
+          <span class="ic">🎬</span> 导入视频
+        </button>
+        <button id="btn-import-audio" class="btn btn-accent-soft" title="多选导入音乐/音效文件 (FLAC/WAV/MP3)">
+          <span class="ic">🎵</span> 导入音乐
+        </button>
+        <button id="btn-path-modal" class="btn btn-ghost" title="直接粘贴本机路径导入">
+          路径导入
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <span id="status-pill" class="status-pill">就绪 · 拖入视频与音乐即可开始</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-shortcuts" class="btn btn-ghost" title="快捷键参考">⌨ 快捷键</button>
+        <button id="btn-export-mp4" class="btn btn-export-mp4">导出 MP4</button>
+        <button id="btn-export-we" class="btn btn-export-we">导出壁纸 HTML 包</button>
+      </div>
+    </header>
+
+    <!-- 上半区：左侧素材/检视器 + 右侧 4K 预览监视器 -->
+    <section class="upper-deck">
+      <!-- 左侧面板 -->
+      <aside class="side-panel">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-tab="media">素材库 <span id="media-count" class="count-pill">0</span></button>
+          <button class="panel-tab" data-tab="inspector">片段属性</button>
+        </div>
+
+        <!-- 素材库页签 -->
+        <div id="tab-media" class="tab-body active">
+          <div id="drop-zone" class="drop-zone">
+            <div class="drop-zone-title">拖放视频或音乐文件到这里</div>
+            <div class="drop-zone-sub">4K 大视频推荐点顶部「导入视频」零拷贝秒开</div>
+          </div>
+          <div id="media-list" class="media-list">
+            <div class="empty-hint">暂无素材，导入视频后将自动分离原视频音轨</div>
+          </div>
+        </div>
+
+        <!-- 片段属性检视器页签 -->
+        <div id="tab-inspector" class="tab-body">
+          <div id="inspector-empty" class="empty-hint">在下方时间轴点击选中任意音频片段，可在此精调音量、淡入淡出与位置</div>
+          <div id="inspector-form" class="inspector-form hidden">
+            <div class="insp-header">
+              <div id="insp-name" class="insp-name">片段名称</div>
+              <div id="insp-track" class="insp-meta">所属轨道</div>
+            </div>
+
+            <div class="insp-group">
+              <label class="insp-label">
+                <span>片段音量</span>
+                <span id="insp-vol-val" class="mono">100%</span>
+              </label>
+              <input id="insp-vol" type="range" min="0" max="200" step="1" value="100" />
+            </div>
+
+            <div class="insp-row-2">
+              <div class="insp-group">
+                <label class="insp-label"><span>淡入 (秒)</span></label>
+                <input id="insp-fadein" type="number" min="0" max="30" step="0.1" value="0" />
+              </div>
+              <div class="insp-group">
+                <label class="insp-label"><span>淡出 (秒)</span></label>
+                <input id="insp-fadeout" type="number" min="0" max="30" step="0.1" value="0" />
+              </div>
+            </div>
+
+            <div class="insp-row-2">
+              <div class="insp-group">
+                <label class="insp-label"><span>轨道起点 (秒)</span></label>
+                <input id="insp-start" type="number" min="0" step="0.05" value="0" />
+              </div>
+              <div class="insp-group">
+                <label class="insp-label"><span>片段时长 (秒)</span></label>
+                <input id="insp-dur" type="number" min="0.1" step="0.05" value="0" />
+              </div>
+            </div>
+
+            <div class="insp-info mono" id="insp-source-info">源素材偏移: 0.00s</div>
+
+            <div id="insp-fit-box" class="insp-fit-box hidden">
+              <div class="insp-fit-title">🧲 视频整倍数对齐（保音高无损拉伸）</div>
+              <div id="insp-fit-desc" class="insp-fit-desc">将此音乐片段微调速度以严丝合缝贴合原视频循环整倍数</div>
+              <div class="insp-fit-row">
+                <select id="insp-fit-select"></select>
+                <button id="btn-insp-fit" class="btn btn-sm btn-primary">一键对齐</button>
+              </div>
+            </div>
+
+            <div class="insp-actions">
+              <button id="btn-insp-split" class="btn btn-sm btn-ghost">✂ 在播放头切开 (S)</button>
+              <button id="btn-insp-dup" class="btn btn-sm btn-ghost">⧉ 复制片段</button>
+              <button id="btn-insp-del" class="btn btn-sm btn-danger">🗑 删除碎片 (Del)</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧 4K 预览监视器 -->
+      <main class="monitor-panel">
+        <div class="monitor-stage-wrap">
+          <div class="monitor-stage" id="monitor-stage">
+            <video id="preview-video" playsinline muted preload="auto"></video>
+            <div id="monitor-placeholder" class="monitor-placeholder">
+              <div class="ph-icon">🎬</div>
+              <div class="ph-title">导入你的动态壁纸视频</div>
+              <div class="ph-sub">支持 4K 60fps 硬件解码实时预览 + 多轨音乐盲听对比</div>
+            </div>
+            <div id="video-loop-badge" class="video-loop-badge hidden">画面循环 · 第 1 遍</div>
+            <button id="btn-fullscreen" class="btn-fs" title="全屏预览">⛶</button>
+          </div>
+
+          <!-- 实时双声道 VU 电平表 -->
+          <div class="vu-panel" title="实时立体声输出电平 (Web Audio)">
+            <div class="vu-bars">
+              <div class="vu-track"><div id="vu-l" class="vu-fill"></div></div>
+              <div class="vu-track"><div id="vu-r" class="vu-fill"></div></div>
+            </div>
+            <div class="vu-labels"><span>L</span><span>R</span></div>
+          </div>
+        </div>
+
+        <!-- 传输控制条 -->
+        <div class="transport-bar">
+          <div class="transport-left">
+            <div class="timecode mono">
+              <span id="tc-current" class="tc-now">00:00.00</span>
+              <span class="tc-sep">/</span>
+              <span id="tc-total" class="tc-tot">00:00.00</span>
+            </div>
+            <label class="toggle-chip" title="当音乐比原视频长时，画面自动循环播放以匹配整条时间轴">
+              <input id="chk-video-loop" type="checkbox" checked />
+              <span>画面循环铺满音乐</span>
+            </label>
+          </div>
+
+          <div class="transport-center">
+            <button id="btn-to-start" class="t-btn" title="回到开头 (Home)">⏮</button>
+            <button id="btn-play" class="t-btn t-btn-play" title="播放 / 暂停 (Space)">▶</button>
+            <button id="btn-test-seam" class="btn btn-sm btn-ghost" title="跳到结尾前 5 秒并开启循环，专门听头尾接缝">🔁 试听接缝 (-5s)</button>
+            <label class="toggle-chip" title="时间轴末尾自动回到开头循环预览">
+              <input id="chk-loop-preview" type="checkbox" checked />
+              <span>循环播放</span>
+            </label>
+          </div>
+
+          <div class="transport-right">
+            <span class="vol-icon">🔊</span>
+            <input id="master-vol" type="range" min="0" max="150" value="100" title="主监听音量" />
+            <span id="master-vol-val" class="mono muted-sm">100%</span>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- 下半区：剪映 / PR 风格专业多轨时间轴 -->
+    <section class="timeline-deck">
+      <!-- 时间轴工具栏 -->
+      <div class="tl-toolbar">
+        <div class="tl-tools-left">
+          <div class="tool-seg">
+            <button id="tool-select" class="tool-btn active" title="选择 / 拖动 / 裁切工具 (V)">↖ 选择 (V)</button>
+            <button id="tool-razor" class="tool-btn" title="刀片切块工具：点击任意片段直接一刀切开 (C)">✂ 刀片 (C)</button>
+          </div>
+          <div class="divider-v"></div>
+          <button id="btn-split-playhead" class="btn btn-sm btn-ghost" title="在红线播放头处切开选中片段或全部片段 (S / Ctrl+B)">⚡ 播放头切开 (S)</button>
+          <button id="btn-delete-clip" class="btn btn-sm btn-ghost" title="删除选中音频片段 (Delete)">🗑 删除 (Del)</button>
+          <div class="divider-v"></div>
+          <button id="btn-undo" class="btn btn-sm btn-ghost" title="撤销 (Ctrl+Z)" disabled>↶ 撤销</button>
+          <button id="btn-redo" class="btn btn-sm btn-ghost" title="重做 (Ctrl+Y)" disabled>↷ 重做</button>
+          <div class="divider-v"></div>
+          <label class="toggle-chip" title="拖动或裁切时自动吸附到 0s、播放头、视频循环点、相邻片段边缘 (N)">
+            <input id="chk-snap" type="checkbox" checked />
+            <span>🧲 磁吸对齐 (N)</span>
+          </label>
+          <button id="btn-add-track" class="btn btn-sm btn-accent-soft">+ 新建音乐轨</button>
+        </div>
+
+        <div class="tl-tools-right">
+          <span class="muted-sm">缩放</span>
+          <button id="btn-zoom-out" class="icon-btn" title="缩小时间轴">−</button>
+          <input id="zoom-slider" type="range" min="6" max="160" value="20" title="缩放时间轴 (也支持 Ctrl + 滚轮)" />
+          <button id="btn-zoom-in" class="icon-btn" title="放大时间轴">+</button>
+          <button id="btn-zoom-fit" class="btn btn-sm btn-ghost" title="缩放至完整显示整条时间轴">全览</button>
+        </div>
+      </div>
+
+      <!-- 多轨主体：左侧轨道头 + 右侧时间轴画布 -->
+      <div class="tl-workspace">
+        <!-- 轨道头列表 -->
+        <div class="tl-headers-col">
+          <div class="ruler-corner mono">时间轴</div>
+          <div id="track-headers" class="track-headers"></div>
+        </div>
+
+        <!-- 可横向/纵向滚动的时间轴区 -->
+        <div id="tl-scroll" class="tl-scroll">
+          <div id="tl-canvas-wrap" class="tl-canvas-wrap">
+            <!-- 顶部时间标尺 -->
+            <div id="ruler-wrap" class="ruler-wrap">
+              <canvas id="ruler-canvas"></canvas>
+            </div>
+            <!-- 轨道内容区 -->
+            <div id="tracks-container" class="tracks-container"></div>
+            <!-- 磁吸辅助线 -->
+            <div id="snap-guide" class="snap-guide hidden"></div>
+            <!-- 全局播放头 -->
+            <div id="playhead" class="playhead">
+              <div class="playhead-head"></div>
+              <div class="playhead-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 路径快捷导入弹窗 -->
+  <div id="modal-path" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>粘贴本机路径零拷贝导入</h3>
+        <button class="modal-close" data-close="modal-path">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">支持每行一个绝对路径（视频或音乐均可），4K 大视频直接流式读取，不复制原文件。</p>
+        <textarea id="input-paths" rows="5" placeholder="例如：&#10;D:\Projects\wallpaper\loop_32s.mp4&#10;D:\Projects\music\piano_96s_loop.flac"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-path">取消</button>
+        <button id="btn-confirm-paths" class="btn btn-primary">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出弹窗 (双模式：MP4 & Wallpaper Engine HTML 壁纸包) -->
+  <div id="modal-export" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3>导出成品</h3>
+        <button class="modal-close" data-close="modal-export">✕</button>
+      </div>
+      <div class="export-tabs">
+        <button class="export-tab active" data-export-mode="mp4">🎬 导出合成 MP4 视频</button>
+        <button class="export-tab" data-export-mode="wallpaper">🖥 导出 Wallpaper Engine HTML 壁纸包</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>输出名称 / 文件夹名</label>
+          <input id="exp-name" type="text" value="music_wallpaper_export" />
+        </div>
+        <div class="form-row">
+          <label>导出位置</label>
+          <div class="input-with-btn">
+            <input id="exp-dir" type="text" />
+            <button id="btn-pick-exp-dir" class="btn btn-sm btn-ghost">浏览...</button>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>导出时长模式（按视频整数倍可保证画面首尾帧相连）</label>
+            <select id="exp-dur-mode"></select>
+          </div>
+          <div class="form-row">
+            <label>最终时长 (秒)</label>
+            <input id="exp-duration" type="number" min="1" max="3600" step="0.01" value="96" />
+          </div>
+        </div>
+
+        <div id="exp-sync-banner" class="sync-banner hidden">
+          <div id="exp-sync-text" class="sync-banner-text"></div>
+          <label id="exp-fit-wrap" class="toggle-chip hidden">
+            <input id="exp-fit-audio" type="checkbox" checked />
+            <span>⚡ 导出时用 RubberBand 保音高微调音频速率，严丝合缝对齐视频整倍数（首尾音画同步循环）</span>
+          </label>
+        </div>
+
+        <!-- MP4 专属选项 -->
+        <div id="exp-panel-mp4" class="exp-subpanel">
+          <div class="form-row-2">
+            <div class="form-row">
+              <label>视频流处理</label>
+              <div class="readonly-pill">⚡ 原画质零重编码直出 (-c:v copy) · 自动循环拼接</div>
+            </div>
+            <div class="form-row">
+              <label>音频编码</label>
+              <select id="exp-mp4-acodec">
+                <option value="aac">AAC 320kbps（推荐，全平台兼容）</option>
+                <option value="flac">FLAC 无损音频（MP4 封装）</option>
+              </select>
+            </div>
+          </div>
+          <label class="toggle-chip">
+            <input id="exp-mp4-loop" type="checkbox" checked />
+            <span>若导出时长大于原视频，自动无损循环拼接视频画面</span>
+          </label>
+        </div>
+
+        <!-- Wallpaper Engine 专属选项 -->
+        <div id="exp-panel-we" class="exp-subpanel hidden">
+          <div class="form-row-2">
+            <div class="form-row">
+              <label>壁纸标题 (显示在 Wallpaper Engine)</label>
+              <input id="exp-we-title" type="text" value="动态壁纸 · 自定义配乐" />
+            </div>
+            <div class="form-row">
+              <label>独立音频格式</label>
+              <select id="exp-we-aformat">
+                <option value="mp3">MP3 320kbps（体积小、WE 兼容性极佳）</option>
+                <option value="ogg">OGG Vorbis 高品质（无缝循环友好）</option>
+                <option value="flac">FLAC 48kHz 无损</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>尾音叠回无缝循环处理 (秒，设为 0 则保持你已剪好的原样；若已是 _loop 音频选 0)</label>
+            <input id="exp-we-tail" type="number" min="0" max="8" step="0.5" value="0" />
+          </div>
+          <div class="info-box">
+            将生成自包含目录：<code>video.mp4</code>（无声单周期原画质，省空间）+ <code>audio.*</code>（按你剪辑的轨道混音）+ <code>index.html</code> + <code>project.json</code> + <code>preview.jpg</code>。在 Wallpaper Engine 里选择「从文件打开 → 选中 <code>project.json</code>」即可应用，并自带音量滑块与省电暂停支持。
+          </div>
+        </div>
+
+        <div id="exp-result" class="exp-result hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-export">关闭</button>
+        <button id="btn-open-exp-dir" class="btn btn-ghost hidden">📂 打开导出文件夹</button>
+        <button id="btn-run-export" class="btn btn-primary">🚀 开始导出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷键参考弹窗 -->
+  <div id="modal-shortcuts" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>剪辑快捷键</h3>
+        <button class="modal-close" data-close="modal-shortcuts">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-grid">
+          <kbd>Space</kbd><span>播放 / 暂停</span>
+          <kbd>V</kbd><span>选择 / 拖动 / 裁切工具</span>
+          <kbd>C</kbd><span>刀片切块工具（点哪里切哪里）</span>
+          <kbd>S</kbd> / <kbd>Ctrl+B</kbd><span>在当前播放头处一刀切开片段</span>
+          <kbd>Delete</kbd><span>删除选中的音频碎片</span>
+          <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd><span>撤销 / 重做</span>
+          <kbd>N</kbd><span>开关磁吸对齐</span>
+          <kbd>Ctrl + 滚轮</kbd><span>缩放时间轴</span>
+          <kbd>Home</kbd><span>跳回 00:00.00</span>
+          <kbd>拖片段左上/右上角圆点</kbd><span>直接拉出淡入 / 淡出曲线</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="modal-shortcuts">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻提示 Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
